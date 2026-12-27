@@ -16,6 +16,43 @@ final class EudamedRestTests: XCTestCase {
         XCTAssertEqual(url.absoluteString, "https://api.datalake.sante.service.ec.europa.eu/eudamed")
     }
 
+    // MARK: - EudamedServer
+
+    func testDefaultServerIsLocal() throws {
+        XCTAssertEqual(EudamedServer.default, .local)
+        XCTAssertEqual(try EudamedServer.local.url().absoluteString, "http://127.0.0.1:8080")
+    }
+
+    func testProductionServerURL() throws {
+        XCTAssertEqual(
+            try EudamedServer.production.url().absoluteString,
+            "https://api.datalake.sante.service.ec.europa.eu/eudamed"
+        )
+    }
+
+    func testCustomServerURL() throws {
+        let url = URL(string: "http://localhost:9090/eudamed")!
+        XCTAssertEqual(try EudamedServer.custom(url).url(), url)
+    }
+
+    func testClientCanBeInitializedWithServerAndBaseURL() throws {
+        XCTAssertNoThrow(try Client(server: .production))
+        _ = Client(baseURL: URL(string: "http://localhost:9090")!)
+    }
+
+    func testLocalServerRequestIncludesFormatAndApiVersion() async throws {
+        let transport = MockRestTransport(responseBody: #"{"value": []}"#)
+        let client = Client(serverURL: try EudamedServer.local.url(), transport: transport)
+
+        _ = try await client.getActors(.init(query: .init()))
+
+        XCTAssertEqual(transport.capturedBaseURL?.absoluteString, "http://127.0.0.1:8080")
+        let path = try XCTUnwrap(transport.capturedRequest?.path)
+        XCTAssertTrue(path.hasPrefix("/actors?"))
+        XCTAssertTrue(path.contains("format=json"))
+        XCTAssertTrue(path.contains("api-version=v1.0"))
+    }
+
     // MARK: - getActors
 
     func testGetActorsSendsExpectedRequestAndDecodesResponse() async throws {

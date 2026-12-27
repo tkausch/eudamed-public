@@ -85,7 +85,9 @@ extension APIProtocol {
 
 /// Server URLs defined in the OpenAPI document.
 public enum Servers {
+    /// EUDAMED public Datalake API (production)
     public enum Server1 {
+        /// EUDAMED public Datalake API (production)
         public static func url() throws -> Foundation.URL {
             try Foundation.URL(
                 validatingOpenAPIServerURL: "https://api.datalake.sante.service.ec.europa.eu/eudamed",
@@ -93,10 +95,29 @@ public enum Servers {
             )
         }
     }
+    /// EUDAMED public Datalake API (production)
     @available(*, deprecated, renamed: "Servers.Server1.url")
     public static func server1() throws -> Foundation.URL {
         try Foundation.URL(
             validatingOpenAPIServerURL: "https://api.datalake.sante.service.ec.europa.eu/eudamed",
+            variables: []
+        )
+    }
+    /// Local EUDAMED services
+    public enum Server2 {
+        /// Local EUDAMED services
+        public static func url() throws -> Foundation.URL {
+            try Foundation.URL(
+                validatingOpenAPIServerURL: "http://127.0.0.1:8080",
+                variables: []
+            )
+        }
+    }
+    /// Local EUDAMED services
+    @available(*, deprecated, renamed: "Servers.Server2.url")
+    public static func server2() throws -> Foundation.URL {
+        try Foundation.URL(
+            validatingOpenAPIServerURL: "http://127.0.0.1:8080",
             variables: []
         )
     }

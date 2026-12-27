@@ -25,6 +25,9 @@ externalDocs:
   url: https://github.com/openregulatory/eudamed-api
 servers:
   - url: https://api.datalake.sante.service.ec.europa.eu/eudamed
+    description: EUDAMED public Datalake API (production)
+  - url: http://127.0.0.1:8080
+    description: Local EUDAMED services
 paths:
   /actors:
     get:

@@ -3,6 +3,7 @@
 // Copyright © 2026 Thomas Kausch.
 // All Rights Reserved.
 
+import EudamedRest
 import Foundation
 import Logging
 
@@ -28,8 +29,9 @@ public actor CachingReferenceRepository: ReferenceRepository {
 
     private let remote: (any ReferenceRepository)?
 
-    public init() {
-        self.remote = try? RemoteReferenceRepository()
+    /// - Parameter server: The server to load reference data from. Defaults to ``EudamedServer/default`` (local services).
+    public init(server: EudamedServer = .default) {
+        self.remote = try? RemoteReferenceRepository(server: server)
     }
 
     init(remote: any ReferenceRepository) {

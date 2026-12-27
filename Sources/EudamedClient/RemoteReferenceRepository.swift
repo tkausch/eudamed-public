@@ -38,8 +38,16 @@ public struct RemoteReferenceRepository: ReferenceRepository {
         self.client = client
     }
 
-    public init() throws {
-        self.client = try Client()
+    /// Creates a repository backed by a live client.
+    ///
+    /// - Parameter server: The server to connect to. Defaults to ``EudamedServer/default`` (local services).
+    public init(server: EudamedServer = .default) throws {
+        self.client = try Client(server: server)
+    }
+
+    /// Creates a repository backed by a live client at the given base URL.
+    public init(baseURL: URL) {
+        self.client = Client(baseURL: baseURL)
     }
 
     public func search(query: ReferenceQuery = ReferenceQuery()) async throws -> [ReferenceEntry] {

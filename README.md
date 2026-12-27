@@ -50,6 +50,26 @@ let response = try await client.getActors(.init(query: .init(NAME: "Acme")))
 let actors = try response.ok.body.json.value ?? []
 ```
 
+### Choosing the server (base URL)
+
+By default the client talks to the **local services** at `http://127.0.0.1:8080`
+(`/actors`, `/reference`, `/udi`, each called with `format=json&api-version=v1.0`).
+Pass a server to switch:
+
+```swift
+let local      = try Client()                          // http://127.0.0.1:8080 (default)
+let production = try Client(server: .production)       // https://api.datalake.sante.service.ec.europa.eu/eudamed
+let custom     = Client(baseURL: URL(string: "http://localhost:9090")!)
+```
+
+The same parameter is available on the repositories:
+
+```swift
+let actors     = try RemoteActorRepository(server: .production)
+let devices    = RemoteUdiDevicesRepository(baseURL: URL(string: "http://localhost:9090")!)
+let references = CachingReferenceRepository(server: .local)
+```
+
 The raw client returns one page at a time. For automatic pagination use the `Remote*Repository` types in `EudamedClient` (see below).
 
 ### Available operations
@@ -122,7 +142,7 @@ All fields are optional; omitting a field means "no filter on that field".
 | `Sources/EudamedRest/openapi.yaml` | OpenAPI specification (source of truth) |
 | `Sources/EudamedRest/openapi-generator-config.yaml` | Generator configuration |
 | `Sources/EudamedRest/GeneratedSources/` | Generated `Types.swift` and `Client.swift`, checked into source control |
-| `Sources/EudamedRest/EudamedClient.swift` | Convenience `Client()` initialiser (points at the EUDAMED server) |
+| `Sources/EudamedRest/EudamedClient.swift` | `EudamedServer` (local / production / custom base URL) and convenience `Client` initialisers |
 | `Sources/EudamedRest/TypesExtensions.swift` | Convenience extensions on generated OpenAPI types |
 | `Sources/EudamedClient/models/` | Domain model structs (`Actor`, `UdiDevice`, `ReferenceEntry`) |
 | `Sources/EudamedClient/Remote*.swift` | Remote repository implementations (live API + automatic pagination) |
